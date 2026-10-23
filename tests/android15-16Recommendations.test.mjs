@@ -46,8 +46,8 @@ test('Play warning 4: AGP9.3 R8 code and resource optimization with compatible G
   assert.match(appGradle, /resValues\s*=\s*true/);
   assert.doesNotMatch(appGradle, /lintOptions/);
   assert.match(appGradle, /targetSdkVersion 36/);
-  assert.match(appGradle, /versionCode 104/);
-  assert.ok(appGradle.includes('versionName "1.1.70"'));
+  assert.match(appGradle, /versionCode 106/);
+  assert.ok(appGradle.includes('versionName "1.1.72"'));
   assert.ok(keepRules.includes('-keep class androidx.work.impl.WorkDatabase_Impl'));
   assert.ok(keepRules.includes('public <init>();'));
 });
