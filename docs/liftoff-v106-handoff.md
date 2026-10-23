@@ -4,7 +4,7 @@ Datum: 23. 10. 2026. Lokální předání pro ChatGPT, Work a další coding age
 
 ## Umístění a verze
 - Izolovaná pracovní kopie: C:\Users\Mirek\Documents\ChatGPT\Monetizace aplikací\liftoff-android
-- Git: https://github.com/mirekrandacek-ui/dartscore-pro.git, lokální branch feat/liftoff-bidding-android.
+- Git: https://github.com/mirekrandacek-ui/dartscore-pro.git, lokální branch feat/liftoff-bidding-android. Zdrojový commit před poslední aktualizací handoffu 6ef1b5a (po úpravě tohoto dokumentu znovu ověř HEAD); pouze lokálně, bez push/merge.
 - Originální projekt C:\Users\Mirek\Projects\dartscore-pro zůstal nedotčený.
 - app/build.gradle: versionCode 106, versionName 1.1.72, adaptér com.google.ads.mediation:vungle:7.7.0.1, runtime SDK com.vungle:vungle-ads:7.7.0.
 - Stávající Google Ads SDK 24.9.0, Unity 4.16.6/4.16.6.0, Meta 6.21.0.1, UMP 4.0.0.
