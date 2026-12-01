@@ -1126,6 +1126,8 @@ public class MainWebViewActivity extends Activity implements PurchasesUpdatedLis
                 return "ru-RU";
             case "zh":
                 return "zh-CN";
+            case "fr":
+                return "fr-FR";
             default:
                 return "cs-CZ";
         }
@@ -1174,8 +1176,9 @@ public class MainWebViewActivity extends Activity implements PurchasesUpdatedLis
     }
 
     private void promptInstallTtsData(String languageTag) {
-        nativeToast("Hlas pro jazyk " + languageDisplayName(languageTag)
-            + " v telefonu chybí. Stáhni hlasová data.");
+        boolean french = "fr-FR".equalsIgnoreCase(languageTag);
+        nativeToast(french ? "La voix française n’est pas installée. Téléchargez les données vocales."
+            : "Hlas pro jazyk " + languageDisplayName(languageTag) + " v telefonu chybí. Stáhni hlasová data.");
 
         if (languageTag != null
             && languageTag.equalsIgnoreCase(lastTtsInstallPromptLanguageTag)) {
@@ -1188,7 +1191,8 @@ public class MainWebViewActivity extends Activity implements PurchasesUpdatedLis
             Intent installIntent = new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
             startActivityForResult(installIntent, TTS_INSTALL_REQUEST_CODE);
         } catch (Exception e) {
-            nativeToast("Instalaci hlasů nejde otevřít. Zkontroluj Převod textu na řeč v Androidu.");
+            nativeToast(french ? "Impossible d’ouvrir l’installation des voix. Vérifiez les paramètres de synthèse vocale d’Android."
+                : "Instalaci hlasů nejde otevřít. Zkontroluj Převod textu na řeč v Androidu.");
         }
     }
 

@@ -1,5 +1,27 @@
-// Friendly post-interstitial messages. Keep indices aligned across all seven languages.
+// Friendly post-interstitial messages. Keep indices aligned across languages.
 export const AD_THANKS_MESSAGES = {
+  fr: [
+    'Désolé pour la pub. Même les fléchettes ont besoin de sponsors. 😁',
+    'Merci d’avoir attendu ! Vous avez bien mérité une boisson fraîche. 😁',
+    'Merci ! Vous venez d’offrir un café au développeur. 😁',
+    'La pub est finie. Le bull vous attend ! 😁',
+    'Fin de la pub. On reprend les fléchettes ! 😁',
+    'Merci pour votre soutien ! DartScore Pro continue de grandir. 😁',
+    'La Ferrari du développeur est plus proche de 0,00001 % ! 😁',
+    'Fin de la pub. On reprend la série de victoires ! 😁',
+    'La pub est finie. Place aux triples ! 😁',
+    'Encore quelques pubs et le développeur pourra sucrer son café. 😁',
+    'Merci d’aider DartScore Pro à rester gratuit ! 😁',
+    'La pub est derrière nous. La prochaine victoire est devant ! 😁',
+    'Heureusement, les pubs ne comptent pas dans vos statistiques ! 😁',
+    'Même une pub peut toucher le bull. Merci d’avoir tenu bon ! 😁',
+    'La pub est partie ! À vous de viser les bons numéros ! 😁',
+    'Merci de soutenir le développement ! Tape m’en cinq, même à distance ! 😁',
+    'La pub a fait son travail. Au tour des fléchettes ! 😁',
+    'Merci pour votre patience ! La cible vous attend. 😁',
+    'Merci d’avoir attendu ! Le développeur vient de faire 180. Enfin, presque. 😁',
+    'Les pubs peuvent agacer, mais grâce à vous, l’appli continue de s’améliorer. 😁'
+  ],
   "cs": [
     "Promiň za reklamu. I šipky potřebují sponzora. 😁",
     "Díky za trpělivost! Zasloužil by sis jedno vychlazené. 😁",

@@ -33,6 +33,7 @@ export function createIOSPrivacy(bridge) {
 }
 
 export const privacyChoicesLabel = {
+  fr: 'Préférences de confidentialité',
   cs: 'Nastavení soukromí', en: 'Privacy choices', de: 'Datenschutzeinstellungen',
   es: 'Opciones de privacidad', nl: 'Privacyinstellingen', ru: 'Настройки конфиденциальности',
   zh: '隐私设置'

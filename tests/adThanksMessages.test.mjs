@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { AD_THANKS_MESSAGES, pickNextAdThanks } from '../src/adThanksMessages.js';
 
 test('exactly 20 positive messages in all supported languages', () => {
-  const languages = ['cs', 'en', 'de', 'es', 'nl', 'ru', 'zh'];
+  const languages = ['cs', 'en', 'de', 'es', 'nl', 'ru', 'zh', 'fr'];
   assert.deepEqual(Object.keys(AD_THANKS_MESSAGES).sort(), languages.sort());
   for (const lang of languages) {
     assert.equal(AD_THANKS_MESSAGES[lang].length, 20, lang);
