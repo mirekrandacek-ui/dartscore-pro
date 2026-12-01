@@ -915,6 +915,7 @@ const languageStorage = () => {
 };
 
 const t = (lang, key) => (T[lang] && T[lang][key]) || T.en[key] || key;
+const dartsLabel = (lang, count) => lang === 'fr' && count === 1 ? 'fléchette' : t(lang, 'darts');
 
 
 const ThemedSelect = ({
@@ -5284,7 +5285,7 @@ function Lobby({
                       </div>
                     </div>
                       <div className="playerStats classicInfo">
-                        <span>{thrown[teamIdx] || 0} {t(lang, 'darts')}</span>
+                        <span>{thrown[teamIdx] || 0} {dartsLabel(lang, thrown[teamIdx])}</span>
                         <span>{t(lang, 'avg')}: {formatAvg(averages[teamIdx])}</span>
                         <span className="classicMatchProgress">
                           <span>{t(lang, 'sets')} {classicSetsWon?.[teamIdx] || 0}/{setsToWin}</span>
@@ -5368,7 +5369,7 @@ function Lobby({
                     <div className="playerHeader">
                       <div className="playerNameText">{p.name}</div>
                       <div className="playerStats">
-                        <span>{thrown[pIdx] || 0} {t(lang, 'darts')}</span>
+                        <span>{thrown[pIdx] || 0} {dartsLabel(lang, thrown[pIdx])}</span>
                         <span>•</span>
                         <span>{t(lang, 'last')}: {lastTurn[pIdx] || 0}</span>
                       </div>
@@ -5483,7 +5484,7 @@ function Lobby({
                   </div>
                   {mode === 'classic' && (
                     <div className="playerStats classicInfo">
-                      <span>{thrown[pIdx] || 0} {t(lang, 'darts')}</span>
+                      <span>{thrown[pIdx] || 0} {dartsLabel(lang, thrown[pIdx])}</span>
                       <span>{t(lang, 'avg')}: {formatAvg(averages[pIdx])}</span>
                       <span className="classicMatchProgress">
                         <span>{t(lang, 'sets')} {classicSetsWon?.[pIdx] || 0}/{setsToWin}</span>
