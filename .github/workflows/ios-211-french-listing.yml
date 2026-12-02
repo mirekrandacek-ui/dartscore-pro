@@ -1,0 +1,38 @@
+name: iOS 2.11 French App Store listing
+on:
+  push:
+    branches: [feat/ios-french-localization]
+    paths:
+      - .github/workflows/ios-211-french-listing.yml
+      - scripts/asc_french_listing_211.rb
+permissions:
+  contents: read
+concurrency:
+  group: ios-211-french-listing
+  cancel-in-progress: false
+jobs:
+  french-listing:
+    runs-on: macos-26
+    timeout-minutes: 10
+    env:
+      APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Save and verify French metadata in editable version only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$APPSTORE_ISSUER_ID"
+          test -n "$APPSTORE_KEY_ID"
+          test -n "$APPSTORE_PRIVATE_KEY"
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$APPSTORE_PRIVATE_KEY" > "$key"
+          chmod 600 "$key"
+          export APPSTORE_KEY_PATH="$key"
+          ruby -c scripts/asc_french_listing_211.rb
+          ruby scripts/asc_french_listing_211.rb
