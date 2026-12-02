@@ -1,4 +1,4 @@
-﻿import { appendMatch, teamMatchDetails } from './statisticsHistory.js';
+import { appendMatch, teamMatchDetails } from './statisticsHistory.js';
 import StatisticsDashboard from './StatisticsDashboard.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -13,6 +13,9 @@ import './ui/readability.css';
 import { createIOSPrivacy, privacyChoicesLabel } from './iosPrivacy.js';
 import { botThrowAround, botThrowClassic, botThrowCricket, botThrowRoulette, normalizeBotLevel } from './botEngine.js';
 import { hasRecordedScore, isQuickClassic, isSupportedX01, isNonX01LobbyAdMode } from './interstitialPolicy.js';
+
+import { frenchCopy } from './frenchCopy.js';
+import { resolveAppLanguage, saveAppLanguage } from './appLanguage.js';
 
 const DartScoreIOS = registerPlugin('DartScoreIOS');
 const iosPrivacy = createIOSPrivacy(DartScoreIOS);
@@ -81,7 +84,8 @@ const SPEECH_LANG_MAP = {
   es: 'es-ES',
   nl: 'nl-NL',
   ru: 'ru-RU',
-  zh: 'zh-CN'
+  zh: 'zh-CN',
+  fr: 'fr-FR'
 };
 import {
   canShowReviewPrompt,
@@ -284,6 +288,7 @@ const IconVibration = () => (
 
 /* ===== Texty ===== */
 const T = {
+  fr: frenchCopy,
   cs: {
     app: 'DartScore Pro', sound: 'Zvuk', voice: 'Hlas', back: 'Zpět',
     mode: 'Režim', classic: 'Klasická hra', cricket: 'Cricket', around: 'Around the Clock', roulette: 'Ruleta', rouletteDouble: 'Ruleta Double',
@@ -895,6 +900,7 @@ const LANG_LABEL = {
   cs: 'Čeština',
   en: 'English',
   de: 'Deutsch',
+  fr: 'Français',
   es: 'Español',
   nl: 'Nederlands',
   ru: 'Русский',
@@ -902,6 +908,11 @@ const LANG_LABEL = {
 };
 
 const t = (lang, key) => (T[lang] && T[lang][key]) || T.en[key] || key;
+const dartsLabel = (lang, count) => lang === 'fr' && count === 1 ? 'fléchette' : t(lang, 'darts');
+const languageStorage = () => {
+  try { return window.localStorage; }
+  catch { return undefined; }
+};
 
 
 const ThemedSelect = ({
@@ -1052,9 +1063,10 @@ const defaultNameFor = (lang, n) => ({
   es: `Jugador ${n}`,
   nl: `Speler ${n}`,
   ru: `Игрок ${n}`,
-  zh: `玩家 ${n}`
+  zh: `玩家 ${n}`,
+  fr: `Joueur ${n}`
 }[lang] || `Player ${n}`);
-const autoNameRx = [/^Hráč (\d+)$/, /^Player (\d+)$/, /^Spieler (\d+)$/, /^Jugador (\d+)$/, /^Speler (\d+)$/, /^Игрок (\d+)$/, /^玩家 (\d+)$/];
+const autoNameRx = [/^Hráč (\d+)$/, /^Joueur (\d+)$/, /^Player (\d+)$/, /^Spieler (\d+)$/, /^Jugador (\d+)$/, /^Speler (\d+)$/, /^Игрок (\d+)$/, /^玩家 (\d+)$/];
 
 // iOS: the dart-hit sound (HTML audio in WKWebView) and the native spoken score
 // fight over the shared audio session on some iPhones. Let the short hit sound
@@ -1426,12 +1438,7 @@ function App() {
     setTimeout(() => setToast(null), 1600);
   };
 
-  const [lang, setLang] = useState(() => {
-    const detectedLang = ((navigator.language || 'en').slice(0, 2)).toLowerCase();
-    return ['cs', 'en', 'de', 'es', 'nl', 'ru', 'zh'].includes(detectedLang)
-      ? detectedLang
-      : 'en';
-  });
+  const [lang, setLang] = useState(() => resolveAppLanguage(LANG_LABEL, navigator.language, languageStorage()));
   const [soundOn, setSoundOn] = useState(true);
   const [voiceOn, setVoiceOn] = useState(true);
   const [hapticsOn, setHapticsOn] = useState(() => {
@@ -3915,8 +3922,13 @@ const restorePremiumPurchase = async () => {
           {screen === 'lobby' && <div className="header utilityHeader">
             <div className="languagePicker">
               <ThemedSelect className="input" value={lang}
-                title={LANG_LABEL[lang]} onChange={e => setLang(e.target.value)}>
-                {['cs', 'en', 'de', 'es', 'nl', 'ru', 'zh'].map(code => (
+                title={LANG_LABEL[lang]} onChange={e => {
+                  const code = e.target.value;
+                  if (!Object.hasOwn(LANG_LABEL, code)) return;
+                  setLang(code);
+                  saveAppLanguage(code, languageStorage());
+                }}>
+                {Object.keys(LANG_LABEL).map(code => (
                   <option key={code} value={code}>{LANG_LABEL[code]}</option>
                 ))}
               </ThemedSelect>
@@ -4221,9 +4233,9 @@ const restorePremiumPurchase = async () => {
                   cursor: 'pointer'
                 }}
               >
-                Žádné pauzy a vlastní vzhled?
+                {lang === 'fr' ? 'Envie de jouer sans publicité et de personnaliser l’appli ?' : 'Žádné pauzy a vlastní vzhled?'}
                 <br />
-                <strong>Odemkni Premium</strong>
+                <strong>{lang === 'fr' ? 'Débloquer Premium' : 'Odemkni Premium'}</strong>
               </button>
             )}
           </div>
@@ -4553,7 +4565,7 @@ function Lobby({
                   type="button"
                   className="trash"
                   onClick={() => deletePlayer(i)}
-                  title="Delete"
+                  title={lang === 'fr' ? 'Supprimer le joueur' : 'Delete'}
                 >
                   🗑️
                 </button>
@@ -5220,7 +5232,7 @@ function Lobby({
                       </div>
                     </div>
                       <div className="playerStats classicInfo">
-                        <span>{thrown[teamIdx] || 0} {t(lang, 'darts')}</span>
+                        <span>{thrown[teamIdx] || 0} {dartsLabel(lang, thrown[teamIdx])}</span>
                         <span>{t(lang, 'avg')}: {formatAvg(averages[teamIdx])}</span>
                         <span className="classicMatchProgress">
                           <span>{t(lang, 'sets')} {classicSetsWon?.[teamIdx] || 0}/{setsToWin}</span>
@@ -5304,7 +5316,7 @@ function Lobby({
                     <div className="playerHeader">
                       <div className="playerNameText">{p.name}</div>
                       <div className="playerStats">
-                        <span>{thrown[pIdx] || 0} {t(lang, 'darts')}</span>
+                        <span>{thrown[pIdx] || 0} {dartsLabel(lang, thrown[pIdx])}</span>
                         <span>•</span>
                         <span>{t(lang, 'last')}: {lastTurn[pIdx] || 0}</span>
                       </div>
@@ -5419,7 +5431,7 @@ function Lobby({
                   </div>
                   {mode === 'classic' && (
                     <div className="playerStats classicInfo">
-                      <span>{thrown[pIdx] || 0} {t(lang, 'darts')}</span>
+                      <span>{thrown[pIdx] || 0} {dartsLabel(lang, thrown[pIdx])}</span>
                       <span>{t(lang, 'avg')}: {formatAvg(averages[pIdx])}</span>
                       <span className="classicMatchProgress">
                         <span>{t(lang, 'sets')} {classicSetsWon?.[pIdx] || 0}/{setsToWin}</span>
@@ -5592,7 +5604,7 @@ function Lobby({
                 <>
                   <div
                     className="roundTotalDisplay"
-                    aria-label="Round total"
+                    aria-label={lang === 'fr' ? 'Total du tour' : 'Round total'}
                     style={{
                       height: 44,
                       width: '100%',
@@ -5638,8 +5650,8 @@ function Lobby({
                               type="button"
                               className="multBtn backspace"
                               onClick={roundScoreBackspace}
-                              title="Backspace"
-                              aria-label="Backspace"
+                              title={lang === 'fr' ? 'Effacer le dernier chiffre' : 'Backspace'}
+                              aria-label={lang === 'fr' ? 'Effacer le dernier chiffre' : 'Backspace'}
                               style={{ flex: 1, minWidth: 0 }}
                             >
                               <svg

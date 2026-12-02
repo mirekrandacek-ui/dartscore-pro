@@ -9,6 +9,9 @@ for(const file of files)assert.equal(hash(file),hash(path.join('ios/App/App/publ
 const assets=files.filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(f,'utf8')).join('\n');
 for(const marker of ['winnerTeamId','stats-title-icon','stats-filter-row','stats-picker-pair','requestTrackingAuthorization'])assert.ok(assets.includes(marker),marker);
 const project=fs.readFileSync('ios/App/App.xcodeproj/project.pbxproj','utf8');
-assert.ok(project.includes('MARKETING_VERSION = 2.10;'));
-assert.ok(project.includes('CURRENT_PROJECT_VERSION = 16;'));
-console.log(`PASS: ${files.length} web files match iOS bundle; UI, ATT, Firebase and 2.10 / 16 identity present`);
+assert.ok(project.includes('MARKETING_VERSION = 2.11;'));
+assert.ok(project.includes('CURRENT_PROJECT_VERSION = 17;'));
+for (const marker of ['Français', 'Lancer la partie', 'dspLanguage', 'fr-FR']) assert.ok(assets.includes(marker), marker);
+assert.match(project, /fr\.lproj\/InfoPlist\.strings/);
+assert.match(fs.readFileSync('ios/App/App/fr.lproj/InfoPlist.strings','utf8'), /NSUserTrackingUsageDescription/);
+console.log(`PASS: ${files.length} web files match iOS bundle; French UI, tracking localization and 2.11 / 17 identity present`);
