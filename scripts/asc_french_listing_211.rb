@@ -105,6 +105,7 @@ info_attrs[:privacyChoicesUrl]=info_src['privacyChoicesUrl'] unless info_src['pr
 loc_attrs={description:desc,keywords:keywords,promotionalText:promo,whatsNew:whats,supportUrl:source['supportUrl']}
 loc_attrs[:marketingUrl]=source['marketingUrl'] unless source['marketingUrl'].to_s.empty?
 info_loc=upsert(info_rows,'appInfoLocalizations','appInfo',iid,info_attrs)
+current=list("/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations")
 version_loc=upsert(current,'appStoreVersionLocalizations','appStoreVersion',vid,loc_attrs)
 # Assign only the exact processed build, never overwrite a different selection.
 data=api(:get,'/v1/builds',{'filter[app]'=>APP,'filter[version]'=>BUILD,'include'=>'preReleaseVersion','limit'=>200})
