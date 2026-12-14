@@ -901,11 +901,11 @@ const LANG_LABEL = {
   cs: 'Čeština',
   en: 'English',
   de: 'Deutsch',
+  fr: 'Français',
   es: 'Español',
   nl: 'Nederlands',
   ru: 'Русский',
-  zh: '中文',
-  fr: 'Français'
+  zh: '中文'
 };
 
 const hasLanguage = code => Object.hasOwn(LANG_LABEL, code);
