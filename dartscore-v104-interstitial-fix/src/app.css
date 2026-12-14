@@ -1,0 +1,1594 @@
+:root{
+  /* Safe-area insety (iOS notch / Android cutout / gesture bar) */
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+:root{
+  --bg:#1f2227;
+  --panel:#24282e;
+  --text:#fff;
+  --muted:#cfd6df;
+  --line:#2d3239;
+
+  /* původní "zelená", necháme ji kvůli starým stylům */
+  --green:#16a34a;
+
+  /* >>> nová aktivní accent barva, kterou přepisujeme z Reactu <<< */
+  --accent:#16a34a;
+
+  --padH: 260px;
+  /* výška hlavičky sloupce hráče v Cricketu – kvůli zarovnání */
+  --cricket-head-h: 44px;
+}
+@media (max-height: 720px){ :root{ --padH: 220px; } }
+
+*{box-sizing:border-box}
+html,body,#root{height:100%;width:100%;max-width:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+}
+.container{
+  height:calc(var(--vh,1vh)*100);
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+  padding-top:var(--sat);
+  padding-right:var(--sar);
+  padding-bottom:var(--sab);
+  padding-left:var(--sal);
+}
+
+
+/* TOAST */
+.toast{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+  background:#0f1318;border:1px solid var(--line);color:#e5fbea;
+  padding:10px 14px;border-radius:12px;font-weight:900;box-shadow:0 6px 20px #0009;z-index:9999
+}
+.toast.ok{ border-color:#14532d; background:linear-gradient(#0f1b12,#0a1510)}
+
+/* HEADER */
+.header{
+  width:100%;min-width:0;max-width:100%;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:6px 8px;padding-top: max(6px, var(--sat), 28px);
+background:#13161a;border-bottom:1px solid var(--line)
+}
+/* Native WebView is laid out below the real Android status bar by Java insets. */
+.native-android-insets .header{padding-top:6px}
+.header .left{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{
+  display:flex;align-items:center;gap:8px;font-weight:900;white-space:nowrap
+}
+.logo .dart{
+  width:18px;height:18px;border-radius:50%;
+  background:conic-gradient(#000 0 5deg,#ef4444 5deg 35deg,#000 35deg 40deg,#16a34a 40deg 70deg,#000 70deg 75deg,#fff 75deg 105deg,#000 105deg 110deg,#ef4444 110deg 140deg,#000 140deg 145deg,#16a34a 145deg 175deg,#000 175deg 180deg,#fff 180deg 210deg,#000 210deg 215deg,#ef4444 215deg 245deg,#000 245deg 250deg,#16a34a 250deg 280deg,#000 280deg 285deg,#fff 285deg 315deg,#000 315deg 320deg,#ef4444 320deg 350deg,#000 350deg 360deg);
+  border:2px solid #333
+}
+.controls{display:flex;align-items:center;gap:6px}
+
+/* ICONS */
+.iconBtn{
+  display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  border:1px solid var(--line);border-radius:10px;background:#171a1f;
+  position:relative;color:#cfd6df
+}
+.icon{width:22px;height:22px;fill:#bfc7d5}
+.iconHead{
+  width:22px;height:22px;display:inline-block;background:#bfc7d5;
+  -webkit-mask:url('/voice-head.png') center/contain no-repeat;
+  mask:url('/voice-head.png') center/contain no-repeat
+}
+.iconBtn.muted .icon,.iconBtn.muted .iconHead{opacity:.55}
+.iconBtn.muted::before,.iconBtn.muted::after{
+  content:"";position:absolute;width:22px;height:2.5px;background:#ef4444;top:50%;left:50%;
+  transform-origin:center;box-shadow:0 0 0 1px #13161a;border-radius:2px
+}
+.iconBtn.muted::before{transform:translate(-50%,-50%) rotate(45deg)}
+.iconBtn.muted::after {transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* INPUTS/BUTTONS */
+.input,select{
+  background:#12151a;color:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;font-size:14px
+}
+.input::placeholder{color:#fff;opacity:.7}
+/* iOS WKWebView may keep its automatic focus zoom after the keyboard closes.
+   Use a readable size before focus, without restricting accessible pinch zoom.
+   Exclude non-text controls and keep custom dropdown buttons at their own size. */
+input:not([type]),
+input:is([type="text"], [type="search"], [type="email"], [type="url"],
+         [type="tel"], [type="password"], [type="number"]),
+textarea{
+  font-size:16px;
+}
+input[type="text"]{color:#fff}
+.btn{
+  border:1px solid var(--line);background:#171a1f;color:#fff;border-radius:10px;
+  padding:8px 10px;font-weight:800;cursor:pointer;font-size:14px
+}
+.btn.ghost{background:transparent}
+.btn.green{
+  background: linear-gradient(var(--accent), #00000055);
+  border: 2px solid var(--line);
+  color: #fff;
+  font-weight: 900;
+}
+/* ADS */
+.adstrip{
+  display:flex;
+  gap:6px;
+  padding:6px 8px;
+  background:#171a1f;
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+}
+.adstrip::-webkit-scrollbar{ display:none; }
+.adcard{
+  min-width:140px;height:44px;background:#fff;color:#111;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-weight:800
+}
+
+/* LOBBY */
+.lobbyWrap{
+  width:100%;min-width:0;max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:8px;
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.lobbyCard{
+  width:100%;min-width:0;max-width:100%;
+  flex:0 0 auto;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:8px
+}
+.lobbyControls{
+  min-width:0;max-width:100%;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap
+}
+.lobbyControls span{color:#fff;font-weight:800}
+.tab{
+  padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:#171a1f;
+  cursor:pointer;font-weight:800;color:#fff;line-height:1.1;display:inline-flex;align-items:center
+}
+.tab input{accent-color:#16a34a}
+.tab.active{background:var(--green);border-color:#14532d}
+.playerRow{
+  min-width:0;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;
+  padding:6px;border:1px solid var(--line);border-radius:10px;background:#1c2026
+}
+.playerName input{width:100%}
+.score{ font-variant-numeric:tabular-nums;font-size:28px;font-weight:900 }
+.playerActions{display:flex;gap:6px}
+.playerDelete{display:flex;justify-content:flex-end}
+.trash{
+  width:40px;height:40px;border:1px solid var(--line);border-radius:10px;
+  background:linear-gradient(#b91c1c,#7f1d1d);color:#fff;font-weight:900
+}
+
+/* RULES & SAVED */
+.rules dt{font-weight:900;margin-top:6px}
+.rules dd{margin:0 0 6px 0;color:var(--muted)}
+.savedList{display:flex;flex-direction:column;gap:8px}
+.savedRow{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:6px;border:1px solid var(--line);border-radius:10px;background:#1c2026
+}
+.savedTitle{font-weight:900}
+.savedSub{color:#cbd5e1;font-size:12px}
+/* GAME WRAP */
+.gameWrap{
+  width:100%;min-width:0;max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:8px;
+  flex:1 1 auto;
+  min-height:0;
+  overflow:hidden;
+}
+
+/* horní lišta – jeden pevný řádek */
+.gameTopBar{
+  min-width:0;max-width:100%;
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:12px;  /* nový odstup pod tlačítky */
+}
+
+/* >>> badge border uses accent color <<< */
+.badge{
+  background:#0f1318;
+  border:1px solid var(--accent);
+  border-radius:999px;
+  padding:6px 10px;
+  font-weight:800;
+  color:var(--accent);
+}
+
+/* tlačítka nahoře – čitelná, kompaktní, vždy na 1 řádku */
+.gameTopBtns{
+  display:flex;
+  gap:4px;                /* menší mezery mezi tlačítky */
+  flex-wrap:nowrap;
+}
+
+.gameTopBtns .btn{
+  white-space:nowrap;
+  font-size:15px;         /* pořád dobře čitelné */
+  padding:6px 10px;       /* malé rámečky → vleze se to */
+  font-weight:700;
+  border-radius:6px;      /* menší zaoblení = menší šířka */
+  flex:0 0 auto;          /* NEROSTE */
+  min-width:max-content;  /* drží text, ale úsporně */
+}
+
+.playersPane{
+  width:100%;min-width:0;max-width:100%;
+  flex:1 1 calc(100% - var(--padH));
+  min-height:0;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+/* === CRICKET BLOCK (SLIM) === */
+
+.cricketWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* Levý sloupec */
+.targetsRail {
+  flex: 0 0 64px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Hlavičky */
+.targetsRailHead,
+.playerColHead {
+  height: 40px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--line);
+}
+/* === ACTIVE hráč – CRICKET (sloupec) === */
+.playerCol.active{
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 12px rgba(22,163,74,.25);
+}
+
+.playerCol.active .playerColHead{
+  background: rgba(22,163,74,.14);
+}
+
+.playerCol.active .markCell{
+  border-bottom-color: rgba(22,163,74,.35);
+}
+
+/* Slim sloupce hráčů */
+.playerCol {
+  flex: 0 0 120px;          /* TADY ZÚŽÍŠ sloupce (např 130 → 120 px) */
+  max-width: 120px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 7 řádků – zarovnání 1:1 */
+.targetsRailMarks,
+.playerColMarks {
+  display: flex;
+  flex-direction: column;
+}
+
+.targetCell,
+.markCell {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #171a1f;
+  font-size: 20px;
+  line-height: 1;
+  border-bottom: 1px solid var(--line);
+}
+
+.targetsRailMarks .targetCell:last-child,
+.playerColMarks .markCell:last-child {
+  border-bottom: none;
+}
+
+.targetsRailMarks .targetCell:last-child {
+  background: #7f1d1d;
+}
+
+.markCell.closed {
+  background: #111827;
+}
+
+/* Horizontální scroll hráčů */
+.cricketScroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding-bottom: 0;
+  scrollbar-width: none;
+}
+.cricketScroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* zvýraznění 25 v levém sloupci */
+.targetsRailMarks .targetCell:last-child{
+  background:#7f1d1d;
+}
+
+/* hráčův sloupec */
+.playerCol{
+  flex:0 0 160px;           /* minimální šířka jednoho hráče, zbytek scrolluje */
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* hlavička hráče */
+.playerColHead{
+  height:40px;
+  padding:0 8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-weight:800;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+
+.playerColName{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* scrollovatelné sloupce hráčů */
+.cricketScroll{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:2px;
+}
+
+/* zavřená čísla v cricketu – zůstává logika */
+.markCell.closed{
+  background:#111827;
+}
+
+/* Player card (Classic/Around) – zbytek necháš tak, jak už v souboru máš */
+
+
+/* === ostatní věci zůstávají === */
+.playerCard {
+  width:100%;min-width:0;max-width:100%;
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+}
+/* >>> DARTSCORE_UNIQUE_ANCHOR__ACTIVE_PLAYER_HIGHLIGHT__A1C7 <<< */
+.playerCard.active{
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 1px var(--accent), 0 0 12px rgba(0,0,0,.4);
+}
+.playerHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.playerNameText { font-weight: 900; }
+.playerStats { display: flex; gap: 8px; color: var(--muted); }
+.playerScore { font-size: 40px; font-weight: 900; }
+.playerTurn { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.dartBox {
+  min-width: 56px;
+  height: 40px;
+  border-radius: 10px;
+  background: #171a1f;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+}
+.lastTotal {
+  margin-left: auto;
+  color: #cbd5e1;
+  font-weight: 800;
+}
+
+/* Oslava */
+.playerCard.winner .starburst{
+  position:absolute;inset:0;display:block;pointer-events:none;
+  animation:starfade 2s ease-out forwards
+}
+@keyframes starfade{
+  0%{opacity:0}10%{opacity:1}100%{opacity:0}
+}
+.starburst span{
+  --k:0;
+  position:absolute;left:50%;top:50%;
+  width:2px;height:120%;background:linear-gradient(transparent,#fff,transparent);
+  transform-origin:center;
+  transform:translate(-50%,-50%) rotate(calc(var(--k)*30deg));
+  filter:drop-shadow(0 0 6px #fff);
+}
+.playerCard.winner{ animation:rainbow 1s linear infinite }
+@keyframes rainbow {
+  0%{box-shadow:0 0 0 3px #ff3b30}
+  25%{box-shadow:0 0 0 3px #ffcc00}
+  50%{box-shadow:0 0 0 3px #34c759}
+  75%{box-shadow:0 0 0 3px #007aff}
+  100%{box-shadow:0 0 0 3px #af52de}
+}
+.confetti{ position:absolute;inset:0;pointer-events:none;overflow:hidden }
+.confetti span{
+  --i:0;
+  position:absolute;left:50%;top:50%;
+  width:7px;height:14px;border-radius:2px;
+  transform:rotate(calc(var(--i) * 9deg)) translate(-50%,-50%);
+  background:hsl(calc(var(--i)*15), 90%, 55%);
+  animation:conf 1.2s ease-out forwards;
+}
+@keyframes conf{
+  0%{transform:rotate(var(--r,0)) translate(0,0) scale(1);opacity:0}
+  10%{opacity:1}
+  100%{transform:rotate(var(--r,0)) translate(calc((var(--i) - 20) * 6px), calc((var(--i) - 10) * -6px)) scale(1.1);opacity:0}
+}
+/* PAD */
+.padPane{
+  width:100%;min-width:0;
+  flex:0 0 var(--padH);     /* společná výška pro všechny módy */
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:8px;
+  overflow:hidden;
+  max-width:100%;
+  /* BEZ margin-top – ten řešíme jen pro cricket níž */
+}
+/* Extra mezera mezi tabulkou a klávesnicí jen v Cricketu */
+.container[data-mode="cricket"] .padPane{
+  margin-top:0;
+}
+.padRow{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  margin-bottom:8px
+}
+
+/* KEYPAD BUTTONS */
+.key{
+  flex:1 1 auto;
+  min-width:48px;
+  height:56px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#0f1318;
+  color:#fff;
+  font-weight:900;
+  font-size:20px;
+  box-shadow:inset 0 -2px 0 #0005;
+  transition:transform .05s, background-color .08s, box-shadow .08s, border-color .08s
+}
+/* nativní press */
+.key:active{ transform:translateY(1px) scale(.98); }
+/* JS press */
+.key.pressed{
+  transform:translateY(1px) scale(.98);
+  background:#2a2f36;
+  border-color:#6b7280;
+  box-shadow:inset 0 -1px 0 #0008, 0 0 0 2px #9aa3af66;
+}
+
+.multBtn{
+  flex:1 1 auto;
+  min-width:120px;
+  height:44px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#1a1f26;
+  color:#fff;
+  font-weight:900;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.multBtn.mult-2.active{
+  background:#a11d1d;
+  border-color:#7a1616
+} /* DOUBLE = červená */
+.multBtn.mult-3.active{
+  background:#157f3a;
+  border-color:#0e5d2b
+} /* TRIPLE = zelená */
+
+/* backspace ikona */
+.backspace{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.iconBackspace{
+  width:28px;
+  height:28px;
+  display:block; /* <- důležité pro centrování X */
+}
+
+/* Cricket keypad: čísla do gridu */
+.container[data-mode="cricket"] .padPane > .padRow:not(:first-child){
+  display:grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap:8px;
+  justify-items:stretch;
+  align-items:stretch;
+}
+
+/* první řádek (DOUBLE/TRIPLE/undo) zůstává flex */
+.container[data-mode="cricket"] .padPane > .padRow:first-child{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  align-items:center;
+}
+
+/* tlačítka v gridu vyplní buňky */
+.container[data-mode="cricket"] .padPane > .padRow:not(:first-child) .key{
+  width:100%;
+  height:56px;
+  font-size:20px;
+}
+
+/* řádek s jediným tlačítkem (0) přes celou šířku */
+.container[data-mode="cricket"] .padPane > .padRow:not(:first-child) > .key:only-child{
+  grid-column: 1 / -1;
+}
+
+/* Bezpečná minimální šířka mult tlačítek, aby se nepřekrývaly */
+.container[data-mode="cricket"] .multBtn{
+  flex:1 1 0;
+  min-width:0;
+  max-width:100%;
+  height:44px;
+  padding:0 4px;
+  font-size:clamp(12px, 3.4vw, 16px);
+}
+
+/* Mikro-responzivita pro extrémně úzké mobily */
+@media (max-width: 360px){
+  .container[data-mode="cricket"] .padPane > .padRow:not(:first-child) .key{
+    height:52px;
+    font-size:18px;
+  }
+}
+
+/* >>> target box uses accent color <<< */
+.targetBox{
+  border-color:var(--accent);
+  background:rgba(0,0,0,0.4);
+  color:var(--accent);
+  font-weight:900;
+}
+/* ======= RESPONSIVE KEYPAD (Classic & Around) – vše uvnitř rámečku, žádné přetoky ======= */
+.container:not([data-mode="cricket"]) .padPane{
+  /* rámeček drží obsah */
+  overflow:hidden;
+  max-width:100%;
+  padding:8px;
+  box-sizing:border-box;
+
+  /* z padPane uděláme dvouřádkovou mřížku:
+     1) nahoře auto (DOUBLE/TRIPLE/backspace)
+     2) dole zbytek prostoru pro čísla */
+  display:grid;
+  grid-template-rows:auto 1fr;
+  grid-template-columns:repeat(5, 1fr);
+  grid-auto-rows:1fr;   /* řádky s čísly se rozdělí rovnoměrně do dostupné výšky */
+  gap:8px;
+}
+
+/* 1) horní řádek (DOUBLE / TRIPLE / backspace) přes celou šířku */
+.container:not([data-mode="cricket"]) .padPane > .padRow:first-child{
+  grid-column:1 / -1;   /* přes všech 5 sloupců */
+  grid-row:1;           /* první (auto) řádek */
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:1fr;
+  gap:8px;
+}
+
+/* 2) všechny následující .padRow "rozpustíme", aby jejich tlačítka šla přímo do gridu padPane */
+.container:not([data-mode="cricket"]) .padPane > .padRow:not(:first-child){
+  display:contents;     /* děti (tlačítka) se stanou přímo grid-prvky padPane */
+}
+
+/* ČÍSLA: každé číslo je grid item, zaplní buňku, výška se odvodí z 1fr řádku */
+.container:not([data-mode="cricket"]) .padPane > .padRow:not(:first-child) .key{
+  width:100%;
+  height:100%;
+  min-width:0;
+  align-self:stretch;
+  justify-self:stretch;
+  font-size:clamp(14px, 2.5vh, 20px);  /* adaptivní typografie, aby se vše vešlo */
+}
+
+/* Mult tlačítka – ponecháme jejich výšku z původních stylů (44px), jen šířka do sloupce */
+.container:not([data-mode="cricket"]) .padPane .multBtn{
+  width:100%;
+  min-width:0;
+}
+
+/* Bezpečně vypneme horizontální posuv celé stránky */
+html, body{
+  overflow-x:hidden;
+}
+/* === CRICKET: mezera mezi tabulkou a klávesnicí + výška klávesnice === */
+
+/* větší mezera pod tabulkou cricketu */
+.container[data-mode="cricket"] .cricketWrap{
+  margin-bottom:32px !important;   /* klidně zkus 24 / 32 / 40px */
+}
+
+/* menší klávesnice jen pro Cricket, ať nepřileze zpátky nahoru */
+.container[data-mode="cricket"] .padPane{
+  flex:0 0 220px !important;       /* zkus 200 / 220 / 240 podle oka */
+}
+/* === CRICKET – force bold numbers in the left column === */
+.targetsRailMarks .targetCell {
+  font-weight: 900 !important;
+  font-size: 22px !important;   /* mírně větší a čitelnější – můžeš snížit */
+  letter-spacing: 0.5px;        /* jemné projasnění */
+}
+/* === ACTIVE PLAYER: FREE vs PREMIUM === */
+.playersPane[data-premium="0"] .playerCard.active{
+  background: rgba(0, 180, 90, 0.18);
+  border-color: rgba(0, 180, 90, 0.55);
+}
+.playersPane[data-premium="1"] .playerCard.active{
+  border-color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.75),
+    inset 0 0 0 1px rgba(255,255,255,0.12);
+}
+
+
+
+/* === CRICKET VIEWPORT FIX === */
+.container[data-screen="game"][data-mode="cricket"] .header{
+  padding-top:6px;
+}
+
+.container[data-screen="game"][data-mode="cricket"] .cricketWrap{
+  align-items:stretch;
+  overflow:hidden;
+}
+
+.container[data-screen="game"][data-mode="cricket"] .targetsRail,
+.container[data-screen="game"][data-mode="cricket"] .playerCol{
+  height:100%;
+  min-height:0;
+}
+
+.container[data-screen="game"][data-mode="cricket"] .cricketScroll{
+  height:100%;
+  min-height:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+
+.container[data-screen="game"][data-mode="cricket"] .targetsRailMarks,
+.container[data-screen="game"][data-mode="cricket"] .playerColMarks{
+  flex:1 1 auto;
+  min-height:0;
+}
+
+.container[data-screen="game"][data-mode="cricket"] .targetCell,
+.container[data-screen="game"][data-mode="cricket"] .markCell{
+  flex:1 1 0;
+  height:auto;
+  min-height:0;
+}
+
+
+/* === CRICKET COMPACT KEYPAD FIX === */
+
+/* Classic zůstává beze změny. */
+.container[data-screen="game"][data-mode="cricket"] .gameWrap{
+  gap:0;
+}
+
+/* Odstup zůstane jen mezi horními tlačítky a tabulkou. */
+.container[data-screen="game"][data-mode="cricket"] .gameTopBar{
+  margin-bottom:12px;
+}
+
+/* Tabulka hráčů využije všechen zbývající prostor. */
+.container[data-screen="game"][data-mode="cricket"] .cricketWrap{
+  flex:1 1 auto;
+  min-height:0;
+  margin:0;
+}
+
+/*
+  Cricket klávesnice už nemá pevnou výšku --padH.
+  Rámeček končí těsně pod tlačítkem 0.
+*/
+.container[data-screen="game"][data-mode="cricket"] .padPane{
+  flex:0 0 auto;
+  height:auto;
+  min-height:0;
+  margin-top:0;
+}
+
+/* Odstranění zbytečné mezery pod posledním řádkem s nulou. */
+.container[data-screen="game"][data-mode="cricket"] .padPane > .padRow:last-child{
+  margin-bottom:0;
+}
+
+
+/* === CRICKET KEYPAD EXACT HEIGHT === */
+/* Rámeček Cricket klávesnice končí těsně pod nulou. */
+.container[data-screen="game"][data-mode="cricket"] .padPane{
+  flex:none !important;
+  flex-basis:auto !important;
+  height:fit-content !important;
+  min-height:0 !important;
+  max-height:none !important;
+  padding:8px !important;
+  padding-bottom:8px !important;
+  margin-top:0 !important;
+  display:block;
+}
+
+.container[data-screen="game"][data-mode="cricket"] .padPane > .padRow:last-child{
+  margin-bottom:0 !important;
+}
+
+.container[data-screen="game"][data-mode="cricket"] .padPane > .padRow:last-child .key{
+  height:56px;
+  min-height:56px;
+}
+
+
+/* === CLASSIC COMPACT MODE INFO === */
+.classicModeInfo{
+  min-height:44px;
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 10px;
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.classicModeTitle{
+  flex:0 0 auto;
+  font-size:14px;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.classicModeOut{
+  flex:1 1 auto;
+  min-width:0;
+  text-align:right;
+  white-space:nowrap;
+  font-size:14px;
+  font-weight:900;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.container[data-screen="game"][data-mode="classic"] .gameTopBar{
+  justify-content:flex-end;
+  margin-bottom:8px;
+}
+
+
+/* === ADSENSE FREE BANNER === */
+.adsenseBannerHost{
+  flex:0 0 56px;
+  min-height:56px;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:3px 8px;
+  overflow:hidden;
+  background:var(--bg);
+}
+
+.adsenseBannerHost[data-ad-state="unfilled"]{
+  display:none;
+}
+
+.adsenseBannerUnit{
+  display:inline-block;
+  width:320px;
+  height:50px;
+}
+
+@media (max-width:335px){
+  .adsenseBannerUnit{
+    width:300px;
+    height:50px;
+  }
+}
+
+/* === COMPACT DART KEYPAD UI ONLY ===
+   UI-only patch for Classic, Around the Clock and Cricket.
+   Does not target round-total keypad. */
+.padPane.dartKeypad{
+  padding:6px;
+}
+
+.padPane.dartKeypad .padRow{
+  gap:2px;
+  margin-bottom:2px;
+}
+
+.padPane.dartKeypad .padRow:last-child{
+  margin-bottom:0;
+}
+
+.padPane.dartKeypad .key{
+  border-radius:7px;
+  font-size:30px;
+  line-height:1;
+  box-shadow:none;
+}
+
+.padPane.dartKeypad .multBtn{
+  border-radius:7px;
+  box-shadow:none;
+}
+
+/* Classic + Around: keep the same keypad box, reduce internal waste. */
+.container:not([data-mode="cricket"]) .padPane.dartKeypad{
+  gap:2px;
+  padding:6px;
+}
+
+.container:not([data-mode="cricket"]) .padPane.dartKeypad > .padRow:first-child{
+  gap:2px;
+}
+
+.container:not([data-mode="cricket"]) .padPane.dartKeypad > .padRow:not(:first-child) .key{
+  font-size:clamp(28px, 4.5vh, 36px);
+}
+
+/* Keep multiplier row readable but compact. */
+.container:not([data-mode="cricket"]) .padPane.dartKeypad .multBtn{
+  height:42px;
+  font-size:15px;
+}
+
+/* Cricket: compact inner gaps and larger number buttons. */
+.container[data-mode="cricket"] .padPane.dartKeypad{
+  padding:6px !important;
+}
+
+.container[data-mode="cricket"] .padPane.dartKeypad > .padRow:first-child{
+  gap:2px;
+  margin-bottom:2px;
+}
+
+.container[data-mode="cricket"] .padPane.dartKeypad > .padRow:not(:first-child){
+  gap:2px;
+}
+
+.container[data-mode="cricket"] .padPane.dartKeypad > .padRow:not(:first-child) .key{
+  height:56px;
+  font-size:30px;
+  border-radius:7px;
+}
+
+.container[data-mode="cricket"] .padPane.dartKeypad > .padRow:last-child .key{
+  height:56px !important;
+  min-height:56px !important;
+  font-size:30px;
+}
+
+@media (max-width: 360px){
+  .container:not([data-mode="cricket"]) .padPane.dartKeypad > .padRow:not(:first-child) .key{
+    font-size:26px;
+  }
+
+  .container[data-mode="cricket"] .padPane.dartKeypad > .padRow:not(:first-child) .key{
+    font-size:26px;
+  }
+}
+
+/* === COMPACT ROULETTE UI ONLY ===
+   UI-only layout patch for Roulette and Roulette Double.
+   No game logic changes. */
+.roulettePane{
+  gap:6px;
+}
+
+.roulettePane .playerCard{
+  padding:8px;
+}
+
+.roulettePane .playerHeader{
+  gap:6px;
+}
+
+.roulettePane .playerNameText{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.roulettePane .playerStats{
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.rouletteScore{
+  margin-top:4px;
+  font-size:18px;
+  line-height:1.1;
+  font-weight:900;
+}
+
+.rouletteTurn{
+  gap:4px;
+  margin-top:6px;
+}
+
+.rouletteTurn .dartBox{
+  min-width:42px;
+  height:40px;
+  padding:0 6px;
+  border-radius:8px;
+  font-size:20px;
+}
+
+.rouletteTurn .rouletteTargetBox{
+  flex:1 1 auto;
+  min-width:90px;
+  height:54px;
+  font-size:30px;
+  border-width:2px;
+}
+
+.rouletteControls{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:6px;
+  margin-top:8px;
+}
+
+.rouletteControls .btn{
+  min-width:0;
+  min-height:42px;
+  padding:0 6px;
+  font-size:13px;
+  font-weight:900;
+  line-height:1.1;
+  white-space:normal;
+}
+
+@media (max-width: 360px){
+  .rouletteScore{
+    font-size:16px;
+  }
+
+  .rouletteTurn .dartBox{
+    min-width:36px;
+    height:38px;
+    font-size:18px;
+  }
+
+  .rouletteTurn .rouletteTargetBox{
+    min-width:76px;
+    height:50px;
+    font-size:26px;
+  }
+
+  .rouletteControls{
+    gap:4px;
+  }
+
+  .rouletteControls .btn{
+    min-height:40px;
+    font-size:12px;
+  }
+}
+
+/* === COMPACT CLASSIC / AROUND CARDS UI ONLY ===
+   UI-only player card patch for Classic and Around the Clock.
+   No keypad, roulette, game logic, Android, billing, ads, Premium or voice changes. */
+.container[data-screen="game"][data-mode="classic"] .gameTopBar,
+.container[data-screen="game"][data-mode="around"] .gameTopBar{
+  margin-bottom:6px;
+}
+
+.classicAroundPane{
+  width:100%;min-width:0;max-width:100%;
+  gap:6px;
+}
+
+.classicAroundPane .playerCard{
+  padding:8px;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head score"
+    "turn turn";
+  column-gap:8px;
+  row-gap:4px;
+  align-items:center;
+}
+
+.classicAroundPane .playerHeader{
+  grid-area:head;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:2px;
+}
+
+.classicAroundPane .playerNameText{
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:18px;
+  line-height:1.05;
+}
+
+.classicAroundPane .playerStats{
+  gap:4px;
+  flex-wrap:wrap;
+  font-size:12px;
+  line-height:1.1;
+}
+
+.classicAroundPane .playerScore{
+  grid-area:score;
+  justify-self:end;
+  font-size:42px;
+  line-height:1;
+  letter-spacing:-0.03em;
+}
+
+.classicAroundPane .playerTurn{
+  grid-area:turn;
+  margin-top:2px;
+  gap:4px;
+}
+
+.classicAroundPane .classicTurn{
+  display:grid;
+  /* Reserve the complete last-visit label and value before sharing dart space. */
+  grid-template-columns:repeat(3, minmax(42px, 1fr)) max-content;
+}
+
+.classicAroundPane .aroundTurn{
+  display:grid;
+  grid-template-columns:minmax(64px, 1.25fr) repeat(3, minmax(42px, 1fr));
+}
+
+.classicAroundPane .dartBox{
+  min-width:0;
+  height:40px;
+  padding:0 6px;
+  border-radius:8px;
+  font-size:20px;
+}
+
+.classicAroundPane .aroundTargetBox{
+  height:44px;
+  font-size:26px;
+  border-width:2px;
+}
+
+.classicAroundPane .lastTotal{
+  min-width:0;
+  height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 6px;
+  border-radius:8px;
+  font-size:13px;
+  white-space:nowrap;
+}
+
+@media (max-width: 360px){
+  .classicAroundPane .playerCard{
+    padding:7px;
+    column-gap:6px;
+  }
+
+  .classicAroundPane .playerNameText{
+    font-size:16px;
+  }
+
+  .classicAroundPane .playerStats{
+    font-size:11px;
+  }
+
+  .classicAroundPane .playerScore{
+    font-size:38px;
+  }
+
+  .classicAroundPane .dartBox{
+    height:38px;
+    font-size:18px;
+  }
+
+  .classicAroundPane .aroundTargetBox{
+    height:42px;
+    font-size:24px;
+  }
+
+  .classicAroundPane .lastTotal{
+    height:38px;
+    font-size:12px;
+  }
+}
+
+/* Around has no large score column, so do not reserve empty space for it. */
+.container[data-screen="game"][data-mode="around"] .classicAroundPane .playerCard{
+  grid-template-columns:1fr;
+  grid-template-areas:
+    "head"
+    "turn";
+}
+
+
+/* === FREE GAME LAYOUT WITH NATIVE TOP BANNER ===
+   Free users have less visible height because the native AdMob banner sits above the game.
+   Keep the whole dart keypad visible, especially the 25 / 0 / 50 row. */
+.container[data-screen="game"][data-premium="0"]{
+  --padH:290px;
+}
+
+.container[data-screen="game"][data-premium="0"] .gameWrap{
+  gap:6px;
+  padding:6px 8px 26px 8px;
+}
+
+.container[data-screen="game"][data-premium="0"] .gameTopBar{
+  margin-bottom:4px;
+}
+
+.container[data-screen="game"][data-premium="0"] .classicAroundPane{
+  gap:5px;
+}
+
+.container[data-screen="game"][data-premium="0"] .classicAroundPane .playerCard{
+  padding:6px 8px;
+  row-gap:3px;
+}
+
+.container[data-screen="game"][data-premium="0"] .classicAroundPane .playerNameText{
+  font-size:17px;
+}
+
+.container[data-screen="game"][data-premium="0"] .classicAroundPane .playerStats{
+  font-size:11px;
+}
+
+.container[data-screen="game"][data-premium="0"] .classicAroundPane .playerScore{
+  font-size:38px;
+}
+
+.container[data-screen="game"][data-premium="0"] .classicAroundPane .dartBox,
+.container[data-screen="game"][data-premium="0"] .classicAroundPane .lastTotal{
+  height:36px;
+}
+
+.container[data-screen="game"][data-premium="0"] .padPane.dartKeypad{
+  padding:5px;
+}
+
+.container[data-screen="game"][data-premium="0"] .padPane.dartKeypad .multBtn{
+  height:38px;
+}
+
+.container[data-screen="game"][data-premium="0"] .padPane.dartKeypad .key{
+  font-size:clamp(26px, 4.1vh, 34px);
+}
+
+@media (max-height:720px){
+  .container[data-screen="game"][data-premium="0"]{
+    --padH:270px;
+  }
+
+  .container[data-screen="game"][data-premium="0"] .gameWrap{
+    padding-bottom:16px;
+  }
+}
+
+
+/* === THEMED CUSTOM DROPDOWNS === */
+.themedSelectWrap{
+  display:inline-flex;
+  position:relative;
+  max-width:100%;
+}
+.themedSelectTrigger{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  text-align:left;
+  cursor:pointer;
+  background:linear-gradient(180deg,#1b1f25,#12151a) !important;
+  color:#fff !important;
+  border:1px solid var(--accent) !important;
+  border-radius:10px !important;
+  box-shadow:inset 0 0 0 1px #0005,0 0 0 1px #0004;
+}
+.themedSelectTrigger:disabled{
+  cursor:default;
+  opacity:.55;
+}
+.themedSelectValue{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.themedSelectChevron{
+  flex:0 0 auto;
+  color:var(--accent);
+  font-size:18px;
+  line-height:1;
+  transform:translateY(-1px);
+  transition:transform .16s ease;
+}
+.themedSelectChevron.open{
+  transform:translateY(1px) rotate(180deg);
+}
+.themedSelectMenu{
+  position:fixed;
+  z-index:20000;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:4px;
+  background:#171a1f;
+  border:1px solid var(--accent);
+  border-radius:10px;
+  box-shadow:0 14px 34px #000c,0 0 0 1px #0007;
+}
+.themedSelectOption{
+  width:100%;
+  min-height:38px;
+  display:flex;
+  align-items:center;
+  padding:8px 10px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:#fff;
+  font:inherit;
+  font-size:14px;
+  text-align:left;
+  cursor:pointer;
+}
+.themedSelectOption + .themedSelectOption{
+  margin-top:2px;
+}
+.themedSelectOption:hover,
+.themedSelectOption:focus-visible{
+  outline:none;
+  background:#24282e;
+}
+.themedSelectOption.selected{
+  background:var(--accent);
+  color:#fff;
+  font-weight:900;
+}
+
+/* === FIXED ROULETTE ACTION COLORS === */
+.rouletteControls .rouletteDrawBtn{
+  background:linear-gradient(180deg,#3b82f6,#1d4ed8) !important;
+  border-color:#60a5fa !important;
+  color:#fff !important;
+  text-transform:uppercase;
+}
+.rouletteControls .rouletteHitBtn{
+  background:linear-gradient(180deg,#22c55e,#15803d) !important;
+  border-color:#4ade80 !important;
+  color:#fff !important;
+}
+.rouletteControls .rouletteSwitchBtn{
+  background:linear-gradient(180deg,#fde047,#eab308) !important;
+  border-color:#facc15 !important;
+  color:#171717 !important;
+}
+.rouletteControls .rouletteDrawBtn:disabled,
+.rouletteControls .rouletteHitBtn:disabled,
+.rouletteControls .rouletteSwitchBtn:disabled{
+  filter:saturate(.72) brightness(.78);
+}
+
+
+/* === COMPACT GAME HEADER === */
+.container[data-screen="game"] .header{
+  gap:0;
+  padding-bottom:6px;
+}
+
+.compactGameTopBar{
+  min-height:32px;
+  margin-bottom:4px;
+  padding:4px 8px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#171a1f;
+  gap:6px 12px;
+  flex-wrap:wrap;
+}
+
+.gameTopStatus{
+  display:flex;
+  align-items:center;
+  min-width:0;
+}
+
+.gameTopInfo{
+  color:var(--accent);
+  font-size:13px;
+  line-height:1.15;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.compactGameActions{
+  display:flex;
+  align-items:center;
+  gap:0;
+  margin-left:auto;
+  min-width:0;
+}
+
+.gameTextAction{
+  appearance:none;
+  -webkit-appearance:none;
+  border:0;
+  background:transparent;
+  color:var(--accent);
+  padding:2px 7px;
+  margin:0;
+  font:inherit;
+  font-size:13px;
+  line-height:1.2;
+  font-weight:800;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.gameTextAction + .gameTextAction{
+  border-left:1px solid var(--line);
+}
+
+.gameTextAction:active{
+  opacity:.65;
+}
+
+/* Cricket měl vlastní starší 12px mezeru. Kompaktní lišta má všude stejnou výšku. */
+.container[data-screen="game"][data-mode="cricket"] .compactGameTopBar{
+  margin-bottom:4px;
+}
+
+@media (max-width:420px){
+  .compactGameTopBar{
+    padding:4px 6px;
+  }
+  .gameTopInfo,
+  .gameTextAction{
+    font-size:12px;
+  }
+  .gameTextAction{
+    padding-left:5px;
+    padding-right:5px;
+  }
+}
+
+
+/* === FIXED KEYPAD ACTION COLORS === */
+.padPane.dartKeypad .multBtn.mult-2{
+  background:linear-gradient(180deg,#fde047,#eab308) !important;
+  border-color:#facc15 !important;
+  color:#171717 !important;
+}
+.padPane.dartKeypad .multBtn.mult-3{
+  background:linear-gradient(180deg,#3b82f6,#1d4ed8) !important;
+  border-color:#60a5fa !important;
+  color:#fff !important;
+}
+.padPane.dartKeypad .multBtn.backspace{
+  background:linear-gradient(180deg,#ef4444,#b91c1c) !important;
+  border-color:#f87171 !important;
+  color:#fff !important;
+}
+.padPane.dartKeypad .multBtn.mult-2.active,
+.padPane.dartKeypad .multBtn.mult-3.active{
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.8) !important;
+}
+
+
+/* === CLASSIC SETS / LEGS + SHARE === */
+.lobbyModeRow{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  flex-wrap:wrap;
+}
+.lobbyModeGroup,
+.matchFormatControls,
+.matchFormatItem{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.matchFormatControls{
+  margin-left:auto;
+  flex-wrap:wrap;
+}
+.matchFormatItem{
+  color:#fff;
+  font-weight:800;
+  font-size:13px;
+}
+.matchCountSelect{
+  min-width:58px;
+  height:34px;
+  padding-left:8px;
+  padding-right:8px;
+}
+.shareIconBtn{
+  width:36px;
+  height:34px;
+  margin-left:2px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--accent);
+  border-radius:9px;
+  background:#171a1f;
+  color:var(--accent);
+  padding:0;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+.shareIconBtn svg{
+  width:21px;
+  height:21px;
+  fill:currentColor;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+}
+.shareIconBtn svg path{ fill:none; }
+.playerTitleLine{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.classicMatchProgress{
+  color:var(--accent);
+  font-size:12px;
+  line-height:1.1;
+  font-weight:900;
+  white-space:nowrap;
+}
+@media (max-width:520px){
+  .matchFormatControls{
+    margin-left:0;
+  }
+  .lobbyModeGroup{ flex:1 1 auto; }
+  .shareIconBtn{ margin-left:auto; }
+}
+
+
+/* Public web content used only outside the native Android app. */
+.webPublisherContent{
+  flex:0 0 auto;
+  margin:0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#11161d;
+  color:#e5e7eb;
+}
+.webPublisherContent h1{
+  margin:0 0 10px;
+  font-size:20px;
+  line-height:1.25;
+}
+.webPublisherContent h2{
+  margin:16px 0 6px;
+  font-size:16px;
+  color:#dbeafe;
+}
+.webPublisherContent p{
+  margin:0 0 9px;
+  color:#cbd5e1;
+  font-size:14px;
+  line-height:1.55;
+}
+.webPublisherLinks{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 12px;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+}
+.webPublisherLinks a{
+  color:#7dd3fc;
+  font-weight:800;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
