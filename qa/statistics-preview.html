@@ -1,0 +1,10 @@
+<!doctype html><html lang="cs"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DartScore – statistics QA</title></head><body><div id="root"></div><script type="module">
+// Local-only, synthetic dataset on a dedicated preview origin. Never a production entry point.
+if(!localStorage.getItem('statistics-qa-seeded')) {
+  const names=['Mirek','Petr',...Array.from({length:38},(_,i)=>`Testovací hráč ${i+3}`)];
+  const stats=(name,i)=>({name,dartsThrown:60+i,pointsScored:1002,first9Darts:18,first9Points:510,score60:4,score100:2,score140:1,score180:0,highestScore:140,highestCheckout:64,legsWon:i%2?1:2,setsWon:1,bestLeg:21,avgDartsPerLeg:23,avg3:50.1,first9Avg:85});
+  const history=Array.from({length:260},(_,i)=>{const players=i===0?names:(i%3===0?['Mirek','Petr']:['Mirek',names[2+i%38]]);return {ts:Date.now()-i*86400000,mode:'classic',playerMode:'individual',players,winner:players[i%2],startScore:501,playerStats:players.map(stats),statsVersion:1};});
+  localStorage.setItem('finishedGames',JSON.stringify(history)); localStorage.setItem('lang','cs');localStorage.setItem('statistics-qa-seeded','true');
+}
+await import('/src/main.jsx');
+</script></body></html>
